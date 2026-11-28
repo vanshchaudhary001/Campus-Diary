@@ -47,3 +47,5 @@ playwright-report/
 
 # Uploaded notice images are never stored, but guard the folder anyway
 uploads/
+
+.vercel

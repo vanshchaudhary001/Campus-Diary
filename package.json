@@ -2,6 +2,7 @@
   "name": "campuspilot-ai",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "Campus Diary — Turn campus announcements into reviewed tasks and a clearer study plan.",
   "workspaces": [
     "packages/*",

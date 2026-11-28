@@ -1,27 +1,22 @@
-import dotenv from 'dotenv';
-dotenv.config();
+let appInstance: any = null;
 
-import { createApp } from '../apps/api/dist/app.js';
-import { runMigrations } from '../apps/api/dist/db/migrations.js';
-import { seedDatabase } from '../apps/api/dist/db/seed.js';
-
-let initialized = false;
-
-function ensureInitialized() {
-  if (!initialized) {
+async function getApp() {
+  if (!appInstance) {
+    const { runMigrations } = await import('../apps/api/dist/db/migrations.js');
+    const { seedDatabase } = await import('../apps/api/dist/db/seed.js');
     try {
       runMigrations();
       seedDatabase();
     } catch (e) {
-      console.error('Serverless database initialization error:', e);
+      console.error('Serverless DB initialization error:', e);
     }
-    initialized = true;
+    const { createApp } = await import('../apps/api/dist/app.js');
+    appInstance = createApp();
   }
+  return appInstance;
 }
 
-const app = createApp();
-
-export default function handler(req: any, res: any) {
-  ensureInitialized();
+export default async function handler(req: any, res: any) {
+  const app = await getApp();
   return app(req, res);
 }
