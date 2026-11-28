@@ -5,11 +5,12 @@ import {
   AlertTriangle,
   FileCheck,
   ArrowRight,
-  CheckCircle2,
   MapPin,
-  Sparkles,
+  ScanText,
+  Check,
 } from 'lucide-react';
 import { DashboardMetrics } from '@campuspilot/shared';
+import { describeDue, formatTime, formatTimeRange, remainingMinutes } from '../lib/datetime';
 
 interface DashboardViewProps {
   metrics: DashboardMetrics | null;
@@ -24,194 +25,242 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 }) => {
   if (!metrics) {
     return (
-      <div className="p-8 flex items-center justify-center text-ink-500 text-sm">
-        Loading real-time campus metrics...
+      <div className="p-8 text-sm text-ink-500">
+        No dashboard data yet. Add a task or scan a notice to get started.
       </div>
     );
   }
 
+  const cards = [
+    {
+      id: 'due-today',
+      label: 'Due today',
+      value: metrics.dueTodayCount,
+      hint: 'Things to finish today',
+      icon: Clock,
+      tab: 'tasks',
+    },
+    {
+      id: 'next-seven',
+      label: 'Due this week',
+      value: metrics.nextSevenDaysCount,
+      hint: 'Tasks due in the next 7 days',
+      icon: Calendar,
+      tab: 'tasks',
+    },
+    {
+      id: 'pending-review',
+      label: 'Needs review',
+      value: metrics.pendingReviewCount,
+      hint: 'Notice details waiting for your check',
+      icon: FileCheck,
+      tab: 'inbox',
+    },
+    {
+      id: 'conflicts',
+      label: 'Time clashes',
+      value: metrics.scheduleConflictsCount,
+      hint:
+        metrics.scheduleConflictsCount > 0
+          ? 'Two events overlap'
+          : 'Nothing overlaps',
+      icon: AlertTriangle,
+      tab: 'calendar',
+      alert: metrics.scheduleConflictsCount > 0,
+    },
+  ];
+
+  // Bars need a stated scale; use the peak of the week (min 60) so the axis is real.
+  const peak = Math.max(60, ...metrics.weeklyWorkloadMinutes.map((d) => d.minutes));
+  const roundedPeak = Math.ceil(peak / 30) * 30;
+
   return (
-    <div className="p-8 max-w-7xl mx-auto space-y-8">
-      {/* 4 Metric Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div
-          onClick={() => onNavigate('tasks')}
-          className="bg-white p-5 rounded-xl border border-ink-100 shadow-sm hover:border-teal-500 cursor-pointer transition-all"
-        >
-          <div className="flex items-center justify-between text-ink-500 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider">Due Today</span>
-            <Clock size={18} className="text-teal-600" />
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
+      <section className="rounded-2xl bg-[#fffdf7] border border-ink-100 p-5 sm:p-7 shadow-card">
+        <p className="text-xs font-bold uppercase tracking-[.14em] text-teal-700">Start here</p>
+        <div className="mt-2 flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink-900">From campus message to a calmer week.</h2>
+            <p className="mt-2 text-sm text-ink-500">Three steps. You review everything before it is saved.</p>
           </div>
-          <div className="text-3xl font-extrabold text-ink-900">{metrics.dueTodayCount}</div>
-          <p className="text-xs text-ink-500 mt-1">Assignments / tasks due before midnight</p>
+          <button type="button" onClick={onScanNotice} className="shrink-0 inline-flex items-center justify-center gap-2 rounded-full bg-teal-700 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-800">
+            Add a notice <ArrowRight size={16} aria-hidden="true" />
+          </button>
         </div>
+        <ol className="mt-6 grid sm:grid-cols-3 gap-3">
+          {[
+            { n: '1', title: 'Add a message', detail: 'Paste a class announcement.', icon: ScanText, action: onScanNotice, actionLabel: 'Add notice' },
+            { n: '2', title: 'Check the details', detail: 'Review dates and edit them.', icon: Check, action: () => onNavigate('inbox'), actionLabel: 'Review items' },
+            { n: '3', title: 'Plan your time', detail: 'Choose study blocks that fit.', icon: Calendar, action: () => onNavigate('planner'), actionLabel: 'Make a plan' },
+          ].map(({ n, title, detail, icon: Icon, action, actionLabel }) => (
+            <li key={n} className="rounded-xl border border-ink-100 bg-white p-4 flex items-start gap-3">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#e9c56a]/35 text-sm font-bold text-ink-900">{n}</span>
+              <div className="min-w-0 flex-1">
+                <h3 className="text-sm font-semibold text-ink-900">{title}</h3>
+                <p className="mt-1 text-xs text-ink-500">{detail}</p>
+                <button type="button" onClick={action} className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:text-teal-800">{actionLabel} <ArrowRight size={13} aria-hidden="true" /></button>
+              </div>
+              <Icon className="hidden xl:block text-teal-700" size={18} aria-hidden="true" />
+            </li>
+          ))}
+        </ol>
+      </section>
 
-        <div
-          onClick={() => onNavigate('tasks')}
-          className="bg-white p-5 rounded-xl border border-ink-100 shadow-sm hover:border-teal-500 cursor-pointer transition-all"
-        >
-          <div className="flex items-center justify-between text-ink-500 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider">Next 7 Days</span>
-            <Calendar size={18} className="text-teal-600" />
-          </div>
-          <div className="text-3xl font-extrabold text-ink-900">{metrics.nextSevenDaysCount}</div>
-          <p className="text-xs text-ink-500 mt-1">Upcoming deadlines this week</p>
-        </div>
-
-        <div
-          onClick={() => onNavigate('inbox')}
-          className="bg-white p-5 rounded-xl border border-ink-100 shadow-sm hover:border-teal-500 cursor-pointer transition-all"
-        >
-          <div className="flex items-center justify-between text-ink-500 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider">Pending Review</span>
-            <FileCheck size={18} className="text-lavender-500" />
-          </div>
-          <div className="text-3xl font-extrabold text-ink-900">{metrics.pendingReviewCount}</div>
-          <p className="text-xs text-ink-500 mt-1">Extracted notice drafts awaiting confirmation</p>
-        </div>
-
-        <div
-          onClick={() => onNavigate('calendar')}
-          className={`p-5 rounded-xl border shadow-sm cursor-pointer transition-all ${
-            metrics.scheduleConflictsCount > 0
-              ? 'bg-ruby-100/40 border-ruby-600/30 hover:border-ruby-600'
-              : 'bg-white border-ink-100 hover:border-teal-500'
-          }`}
-        >
-          <div className="flex items-center justify-between text-ink-500 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider">Schedule Conflicts</span>
-            <AlertTriangle
-              size={18}
-              className={metrics.scheduleConflictsCount > 0 ? 'text-ruby-600' : 'text-teal-600'}
-            />
-          </div>
-          <div
-            className={`text-3xl font-extrabold ${
-              metrics.scheduleConflictsCount > 0 ? 'text-ruby-600' : 'text-ink-900'
-            }`}
-          >
-            {metrics.scheduleConflictsCount}
-          </div>
-          <p className="text-xs text-ink-500 mt-1">
-            {metrics.scheduleConflictsCount > 0
-              ? 'Colliding meetings or tight deadlines detected'
-              : 'All scheduled commitments conflict-free'}
-          </p>
-        </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {cards.map((card) => {
+          const Icon = card.icon;
+          return (
+            <button
+              key={card.id}
+              type="button"
+              onClick={() => onNavigate(card.tab)}
+              className={`text-left bg-paper p-5 rounded-xl border shadow-card transition-colors ${
+                card.alert
+                  ? 'border-ruby-200 bg-ruby-100/30 hover:border-ruby-600'
+                  : 'border-ink-100 hover:border-teal-500'
+              }`}
+            >
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-semibold uppercase tracking-wider text-ink-500">
+                  {card.label}
+                </span>
+                <Icon
+                  size={18}
+                  aria-hidden="true"
+                  className={card.alert ? 'text-ruby-600' : 'text-teal-600'}
+                />
+              </div>
+              <div
+                className={`text-3xl font-extrabold ${
+                  card.alert ? 'text-ruby-600' : 'text-ink-900'
+                }`}
+              >
+                {card.value}
+              </div>
+              <p className="text-xs text-ink-500 mt-1 leading-snug">{card.hint}</p>
+            </button>
+          );
+        })}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Left 2 Cols: Attention Items & Today's Timeline */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
-          {/* What Needs Your Attention */}
-          <div className="bg-white rounded-xl border border-ink-100 p-6 shadow-sm">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="font-bold text-ink-900 flex items-center gap-2">
-                <span>What Needs Your Attention</span>
-                <span className="text-xs font-normal text-ink-500">
-                  ({metrics.urgentTasks.length} urgent obligations)
+          <section className="bg-paper rounded-xl border border-ink-100 shadow-card p-5 sm:p-6">
+            <div className="flex items-center justify-between gap-3 mb-4">
+              <h2 className="font-bold text-ink-900">
+                What needs your attention
+                <span className="ml-2 text-xs font-normal text-ink-500">
+                  {metrics.urgentTasks.length} item{metrics.urgentTasks.length === 1 ? '' : 's'}
                 </span>
               </h2>
               <button
+                type="button"
                 onClick={() => onNavigate('tasks')}
-                className="text-xs font-semibold text-teal-600 hover:text-teal-700 flex items-center gap-1"
+                className="text-xs font-semibold text-teal-600 hover:text-teal-700 flex items-center gap-1 shrink-0"
               >
-                <span>View all tasks</span>
-                <ArrowRight size={14} />
+                All tasks <ArrowRight size={14} aria-hidden="true" />
               </button>
             </div>
 
-            <div className="space-y-3">
-              {metrics.urgentTasks.length === 0 ? (
-                <div className="py-6 text-center text-xs text-ink-500">
-                  No urgent or overdue tasks. Great job staying ahead!
-                </div>
-              ) : (
-                metrics.urgentTasks.map((t) => (
-                  <div
-                    key={t.id}
-                    className="p-3.5 rounded-lg border border-ink-100 hover:border-teal-200 bg-offwhite/50 flex items-center justify-between gap-4 transition-colors"
+            {metrics.urgentTasks.length === 0 ? (
+              <p className="py-6 text-center text-xs text-ink-500">
+                No urgent or overdue tasks right now.
+              </p>
+            ) : (
+              <ul className="space-y-3">
+                {metrics.urgentTasks.map((task) => (
+                  <li
+                    key={task.id}
+                    className="p-3.5 rounded-lg border border-ink-100 bg-offwhite flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                   >
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <span className="font-semibold text-sm text-ink-900">{t.title}</span>
-                        <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-ruby-100 text-ruby-600">
-                          {t.priority}
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-semibold text-sm text-ink-900 break-words">
+                          {task.title}
+                        </span>
+                        <span
+                          className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${
+                            task.priority === 'urgent'
+                              ? 'bg-ruby-100 text-ruby-600'
+                              : 'bg-gold-100 text-gold-700'
+                          }`}
+                        >
+                          {task.priority}
                         </span>
                       </div>
-                      <div className="text-xs text-ink-500 flex items-center gap-3">
-                        {t.courseOrOrganization && (
-                          <span className="font-medium text-ink-700">{t.courseOrOrganization}</span>
-                        )}
-                        <span>Est: {t.estimatedMinutes}m</span>
-                        {t.dueAt && (
-                          <span className="text-ruby-600 font-medium">
-                            Due: {new Date(t.dueAt).toLocaleDateString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                      <div className="text-xs text-ink-500 mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                        {task.courseOrOrganization && (
+                          <span className="font-medium text-ink-700">
+                            {task.courseOrOrganization}
                           </span>
                         )}
+                        <span>{remainingMinutes(task)} min remaining</span>
+                        <span>{describeDue(task)}</span>
                       </div>
                     </div>
 
                     <button
+                      type="button"
                       onClick={() => onNavigate('planner')}
-                      className="shrink-0 px-3 py-1.5 text-xs font-medium rounded-lg bg-teal-50 text-teal-700 hover:bg-teal-100 border border-teal-200 transition-colors"
+                      className="shrink-0 self-start sm:self-auto px-3 py-1.5 text-xs font-medium rounded-md bg-teal-50 text-teal-700 hover:bg-teal-100 border border-teal-200"
                     >
-                      Plan Focus
+                      Plan this
                     </button>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
 
-          {/* Today's Timeline */}
-          <div className="bg-white rounded-xl border border-ink-100 p-6 shadow-sm">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="font-bold text-ink-900">Today's Schedule & Timeline</h2>
+          <section className="bg-paper rounded-xl border border-ink-100 shadow-card p-5 sm:p-6">
+            <div className="flex items-center justify-between gap-3 mb-4">
+              <h2 className="font-bold text-ink-900">Today’s schedule</h2>
               <button
+                type="button"
                 onClick={() => onNavigate('calendar')}
-                className="text-xs font-semibold text-teal-600 hover:text-teal-700 flex items-center gap-1"
+                className="text-xs font-semibold text-teal-600 hover:text-teal-700 flex items-center gap-1 shrink-0"
               >
-                <span>Full week calendar</span>
-                <ArrowRight size={14} />
+                Week view <ArrowRight size={14} aria-hidden="true" />
               </button>
             </div>
 
-            <div className="space-y-3">
-              {metrics.todayTimeline.length === 0 ? (
-                <div className="py-8 text-center text-xs text-ink-500">
-                  No classes or study sessions scheduled for today yet. Use Smart Planner to generate today's schedule!
-                </div>
-              ) : (
-                metrics.todayTimeline.map((item) => (
-                  <div
-                    key={item.id}
-                    className={`p-3.5 rounded-lg border flex items-center justify-between gap-4 ${
+            {metrics.todayTimeline.length === 0 ? (
+              <p className="py-6 text-center text-xs text-ink-500">
+                Nothing scheduled today. Apply a plan from Smart Planner to fill this.
+              </p>
+            ) : (
+              <ul className="space-y-2.5">
+                {metrics.todayTimeline.map((item) => (
+                  <li
+                    key={`${item.kind}-${item.id}`}
+                    className={`p-3.5 rounded-lg border flex items-center justify-between gap-3 ${
                       item.kind === 'event'
-                        ? 'bg-teal-50/40 border-teal-200/70'
-                        : 'bg-lavender-50/50 border-lavender-100'
+                        ? 'bg-teal-50 border-teal-200'
+                        : 'bg-lavender-50 border-lavender-200'
                     }`}
                   >
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={`w-2.5 h-10 rounded-full ${
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span
+                        aria-hidden="true"
+                        className={`w-2.5 h-10 rounded-full shrink-0 ${
                           item.kind === 'event' ? 'bg-teal-600' : 'bg-lavender-500'
                         }`}
                       />
-                      <div>
-                        <div className="font-semibold text-sm text-ink-900">{item.title}</div>
-                        <div className="text-xs text-ink-500 flex items-center gap-2 mt-0.5">
-                          <span className="font-medium text-ink-700">
-                            {new Date(item.startAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} -{' '}
-                            {new Date(item.endAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      <div className="min-w-0">
+                        <div className="font-semibold text-sm text-ink-900 break-words">
+                          {item.title}
+                        </div>
+                        <div className="text-xs text-ink-700 flex flex-wrap items-center gap-x-2 gap-y-1 mt-0.5">
+                          <span className="font-medium">
+                            {formatTimeRange(item.startAt, item.endAt)}
                           </span>
-                          <span>•</span>
+                          <span aria-hidden="true">·</span>
                           <span className="capitalize">{item.category}</span>
                           {item.location && (
                             <>
-                              <span>•</span>
-                              <span className="flex items-center gap-1">
-                                <MapPin size={12} />
+                              <span aria-hidden="true">·</span>
+                              <span className="flex items-center gap-1 text-ink-500">
+                                <MapPin size={12} aria-hidden="true" />
                                 {item.location}
                               </span>
                             </>
@@ -221,68 +270,76 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     </div>
 
                     <span
-                      className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded ${
+                      className={`shrink-0 text-[10px] font-bold uppercase px-2 py-0.5 rounded ${
                         item.kind === 'event'
                           ? 'bg-teal-100 text-teal-700'
-                          : 'bg-lavender-100 text-lavender-500'
+                          : 'bg-lavender-100 text-lavender-600'
                       }`}
                     >
-                      {item.kind === 'event' ? 'Fixed Class' : 'Focus Session'}
+                      {item.kind === 'event' ? 'Fixed' : 'Focus'}
                     </span>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         </div>
 
-        {/* Right Col: Weekly Workload & Quick Hero Scanner CTA */}
         <div className="space-y-6">
-          {/* Quick Notice Scanner Hero Card */}
-          <div className="bg-gradient-to-br from-teal-700 to-ink-900 rounded-xl p-6 text-white shadow-md">
-            <div className="w-10 h-10 rounded-lg bg-teal-500/20 border border-teal-400/30 flex items-center justify-center mb-3">
-              <Sparkles size={20} className="text-teal-200" />
+          <section className="bg-ink-900 rounded-xl p-5 sm:p-6 text-white shadow-card">
+            <div className="w-10 h-10 rounded-lg bg-teal-600 flex items-center justify-center mb-3">
+              <ScanText size={20} aria-hidden="true" />
             </div>
-            <h3 className="font-bold text-base tracking-tight">AI Notice Scanner</h3>
-            <p className="text-xs text-teal-100/90 mt-1.5 leading-relaxed">
-              Don't manually retype notices from WhatsApp or portal screenshots. Paste or upload, let DeepSeek extract obligations, verify them, and save!
+            <h2 className="font-bold text-base">Turn a notice into tasks</h2>
+            <p className="text-xs text-ink-300 mt-1.5 leading-relaxed">
+              Paste an announcement or upload a screenshot. Review every extracted field before
+              anything is saved — nothing is written automatically.
             </p>
             <button
+              type="button"
               onClick={onScanNotice}
-              className="mt-4 w-full py-2.5 px-4 bg-teal-500 hover:bg-teal-400 text-ink-900 font-bold text-xs rounded-lg shadow transition-colors flex items-center justify-center gap-2"
+              className="mt-4 w-full py-2.5 px-4 bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs rounded-md transition-colors flex items-center justify-center gap-2"
             >
-              <span>Scan Notice Now</span>
-              <ArrowRight size={14} />
+              Open notice inbox <ArrowRight size={14} aria-hidden="true" />
             </button>
-          </div>
+          </section>
 
-          {/* 7-Day Workload Bar Breakdown */}
-          <div className="bg-white rounded-xl border border-ink-100 p-6 shadow-sm">
-            <h3 className="font-bold text-ink-900 text-sm mb-4">7-Day Academic Workload</h3>
-            <div className="space-y-3">
-              {metrics.weeklyWorkloadMinutes.map((day) => {
-                const max = 300;
-                const pct = Math.min(100, Math.round((day.minutes / max) * 100));
-                return (
-                  <div key={day.date} className="space-y-1">
-                    <div className="flex justify-between text-xs">
-                      <span className="font-medium text-ink-700">{day.dayName}</span>
-                      <span className="text-ink-500 font-mono">{day.minutes} min</span>
-                    </div>
-                    <div className="w-full bg-ink-100 rounded-full h-2 overflow-hidden">
-                      <div
-                        className="bg-teal-600 h-2 rounded-full transition-all duration-500"
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-            <p className="text-[11px] text-ink-500 mt-4 leading-normal">
-              Computed from pending assignment durations due across the upcoming week.
+          <section className="bg-paper rounded-xl border border-ink-100 shadow-card p-5 sm:p-6">
+            <h2 className="font-bold text-ink-900 text-sm">7-day workload</h2>
+            <p className="text-[11px] text-ink-500 mt-0.5 mb-4">
+              Remaining minutes due each day · scale 0–{roundedPeak} min
             </p>
-          </div>
+
+            {metrics.weeklyWorkloadMinutes.every((d) => d.minutes === 0) ? (
+              <p className="py-4 text-center text-xs text-ink-500">
+                No pending work is due this week.
+              </p>
+            ) : (
+              <ul className="space-y-3">
+                {metrics.weeklyWorkloadMinutes.map((day) => {
+                  const pct = Math.min(100, Math.round((day.minutes / roundedPeak) * 100));
+                  return (
+                    <li key={day.date} className="space-y-1">
+                      <div className="flex justify-between text-xs">
+                        <span className="font-medium text-ink-700">{day.dayName}</span>
+                        <span className="text-ink-500 font-mono">{day.minutes} min</span>
+                      </div>
+                      <div
+                        className="w-full bg-ink-100 rounded-full h-2 overflow-hidden"
+                        role="img"
+                        aria-label={`${day.dayName}: ${day.minutes} minutes of remaining work`}
+                      >
+                        <div
+                          className="bg-teal-600 h-2 rounded-full"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
         </div>
       </div>
     </div>

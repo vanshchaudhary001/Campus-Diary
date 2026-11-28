@@ -54,6 +54,7 @@ export interface Event {
   sourceNoticeId: string | null;
   locked: boolean;
   status: 'confirmed' | 'cancelled';
+  sourceItemId?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -82,7 +83,10 @@ export interface ExtractedNoticeItem {
   certainty: 'high' | 'medium' | 'low';
   evidence: EvidenceField[];
   warnings: string[];
+  isSelected?: boolean;
   isPotentialDuplicate?: boolean;
+  duplicateReason?: string;
+  duplicateStrength?: 'strong' | 'possible';
   existingEntityId?: string | null;
 }
 
@@ -93,7 +97,8 @@ export interface NoticeExtractionResult {
   items: ExtractedNoticeItem[];
   warnings: string[];
   mode: 'live' | 'fixture' | 'manual';
-  provider: 'covexcode' | 'gemini' | 'fixture';
+  provider: 'gemini' | 'covexcode' | 'fixture' | 'manual';
+  model: string | null;
   rawInputExcerpt: string;
 }
 
@@ -155,7 +160,20 @@ export type ConflictType =
   | 'LOCKED_SESSION_CONFLICT'
   | 'INSUFFICIENT_CAPACITY_BEFORE_DUE'
   | 'DEADLINE_PASSED'
-  | 'DAILY_CAP_REACHED';
+  | 'DAILY_CAP_REACHED'
+  | 'HORIZON_LIMITED'
+  | 'NO_AVAILABILITY';
+
+export type RiskReasonCode =
+  | 'FIXED_EVENT_OVERLAP'
+  | 'LOCKED_SESSION_CONFLICT'
+  | 'INSUFFICIENT_CAPACITY_BEFORE_DUE'
+  | 'DEADLINE_PASSED'
+  | 'HORIZON_LIMITED'
+  | 'MISSING_ESTIMATE'
+  | 'UNKNOWN_DEADLINE'
+  | 'DAILY_CAP_REACHED'
+  | 'NO_AVAILABILITY';
 
 export interface Conflict {
   id: string;
@@ -173,9 +191,25 @@ export interface TaskAllocationSummary {
   taskTitle: string;
   remainingMinutes: number;
   scheduledMinutes: number;
+  /** Minutes already committed by locked/completed sessions kept from earlier plans. */
+  preservedMinutes: number;
   unscheduledMinutes: number;
   status: 'fully_scheduled' | 'partially_scheduled' | 'unscheduled' | 'overdue';
+  riskCode?: RiskReasonCode;
   riskReason?: string;
+}
+
+/** A session kept from a previously applied plan (locked, or already completed). */
+export interface PreservedSession {
+  id: string;
+  taskId: string;
+  taskTitle: string;
+  courseOrOrganization?: string | null;
+  startAt: string;
+  endAt: string;
+  minutes: number;
+  status: 'planned' | 'completed' | 'skipped' | 'cancelled';
+  locked: boolean;
 }
 
 export interface PlanResult {
@@ -183,14 +217,17 @@ export interface PlanResult {
   profileId: string;
   horizonStart: string;
   horizonEnd: string;
+  horizonDays: number;
   timezone: string;
   inputRevision: string;
   state: 'preview' | 'applied' | 'archived';
   sessions: ProposedSession[];
+  preservedSessions: PreservedSession[];
   conflicts: Conflict[];
   taskSummaries: TaskAllocationSummary[];
   totalRemainingMinutes: number;
   totalScheduledMinutes: number;
+  totalPreservedMinutes: number;
   totalUnscheduledMinutes: number;
   generatedAt: string;
 }

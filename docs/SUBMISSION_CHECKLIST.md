@@ -1,26 +1,42 @@
-# CampusPilot AI — Final Submission Checklist
+# Builderthon submission checklist
 
-## Rubric Alignment Matrix (40 / 40 Points)
+Status reflects the current local repository. Do not tick unverified items before submission.
 
-| Evaluation Parameter | Weight | Implementation Evidence in CampusPilot AI |
-|---|---|---|
-| **Usefulness** | 10 / 10 | Solves genuine student pain points: eliminates retyping deadlines from WhatsApp, prevents double-booked meetings, and budgets feasible study hours. |
-| **Functionality** | 10 / 10 | 100% working live demo: Notice Scanner extraction, Human-in-the-Loop review, deterministic constraint planner, collision detection, and SQLite persistence. |
-| **Usability** | 10 / 10 | Calm, editorial design system (midnight ink & teal), responsive desktop/mobile layout, clear CTAs, zero dummy metrics. |
-| **Originality & Execution** | 10 / 10 | Unique hybrid architecture: LLM extracts messy text $\rightarrow$ deterministic interval algorithm enforces hard schedule constraints with source evidence provenance. |
+## Required deliverables
 
----
+| Item | Status | Notes |
+| --- | --- | --- |
+| Team details | ☐ | `docs/TEAM_DETAILS.md` contains placeholders; team must provide and verify names/contact details. |
+| Project description | ☑ | `docs/PROJECT_DESCRIPTION.md`; current state and limitations are stated. |
+| Accessible repository | ☐ | Local Git workspace only. Do not publish without team authorization; review Git history for secrets first. |
+| README and setup | ☑ | `README.md`; commands were reviewed, though a clean-checkout install was not performed in this verification. |
+| AI details | ☑ | `docs/AI_INTEGRATION.md`; fixture and live provider behavior are distinguished. |
+| Originality declaration | ☐ | `docs/ORIGINALITY_DECLARATION.md` is a draft and requires team review/sign-off. |
+| Demo video, ≤3 minutes, ≥2 cases | ☐ | `docs/DEMO_SCRIPT.md` and `docs/DEMO_TEST_CASES.md` are targets/guides; no video was recorded. |
+| Judge-reviewable demo | ☑ | Local demo was browser-verified at `http://127.0.0.1:4000` with synthetic data. No public hosting exists. |
 
-## Deliverables Checklist
-- [x] Full source code for frontend (`apps/web`), backend (`apps/api`), and shared contracts (`packages/shared`).
-- [x] Seeded database migrations with Case A and Case B campus fixtures.
-- [x] Multi-provider AI extraction (Live CovexCode DeepSeek + Offline Fixtures).
-- [x] 5 / 5 automated unit and acceptance tests passing (`npm test`).
-- [x] Comprehensive `README.md` with beginner-friendly setup instructions.
-- [x] Complete System Architecture specification with Mermaid diagrams (`docs/ARCHITECTURE.md`).
-- [x] AI Integration & Prompt Security document (`docs/AI_INTEGRATION.md`).
-- [x] Automated Test Report (`docs/TEST_REPORT.md`).
-- [x] Project Description (`docs/PROJECT_DESCRIPTION.md`).
-- [x] Team Details template (`docs/TEAM_DETAILS.md`).
-- [x] Originality Declaration (`docs/ORIGINALITY_DECLARATION.md`).
-- [x] 3-Minute Video Demonstration Script (`docs/DEMO_SCRIPT.md`).
+## Before making the repository public
+
+- [ ] Review the full Git history for previously committed credentials. An earlier tracked `.env.example` contained a live-looking credential; the current working copy removed it. Do not rewrite history automatically. Confirm and rotate any exposed credential, then follow the team's repository publication process.
+- [ ] Confirm no `.env`, database, generated credential, log, or real student record is tracked or included in screenshots.
+- [ ] Review all code and documentation claims, package licenses, and the originality declaration with the team.
+- [ ] Run clean-checkout install, build, tests, and fixture smoke checks.
+- [ ] Complete a migration/backup rehearsal, security review, mobile/a11y review, privacy/terms review, and staging verification.
+
+## Rubric evidence (not scores)
+
+| Criterion | Evidence |
+| --- | --- |
+| Usefulness | Workflow and audience in `docs/PROJECT_DESCRIPTION.md`; synthetic notice demo. |
+| Functionality | 47 API tests and 30 fixture-only smoke checks; details in `docs/TEST_REPORT.md`. |
+| Usability | Branded landing and local browser walkthrough; mobile and screen-reader review remain open. |
+| Originality / execution | Evidence-based review gate and deterministic planning; see architecture and decisions docs. |
+
+No judging score is claimed. The judging panel assigns marks.
+
+## Known launch gaps
+
+- Live AI, production email, public hosting, TLS, and domain are unverified/unconfigured.
+- Existing local default-profile records have not been migrated to individually owned accounts. Confirm they are synthetic before exposing the demo or carrying that database forward.
+- Login throttling, distributed rate limiting, formal security review, WCAG audit, and privacy/legal review are incomplete.
+- No screenshot files or demo video were saved; actual browser screens were reviewed during this implementation.

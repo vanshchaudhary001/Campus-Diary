@@ -1,160 +1,209 @@
-import React, { useState } from 'react';
-import { Bot, Send, Sparkles, User, ShieldCheck } from 'lucide-react';
-import { api } from '../api';
+import React, { useRef, useState } from 'react';
+import { Bot, Send, User, ShieldCheck, Info } from 'lucide-react';
+import { api, ApiError } from '../api';
+
+interface Message {
+  role: 'user' | 'assistant';
+  text: string;
+  citations?: string[];
+  source?: 'gemini' | 'deterministic';
+  sourceNote?: string;
+}
+
+const QUICK_PROMPTS = [
+  'What should I prioritize today?',
+  'What do I have tomorrow?',
+  'Where do my meetings overlap?',
+  'Can I finish everything in time?',
+];
 
 export const CopilotView: React.FC = () => {
-  const [messages, setMessages] = useState<Array<{ role: 'user' | 'assistant'; text: string; citations?: string[] }>>([
+  const [messages, setMessages] = useState<Message[]>([
     {
       role: 'assistant',
-      text: "Hello Aarav! I'm your Campus AI Copilot. I'm strictly grounded in your real assignments, exams, and class schedule. Ask me anything about your upcoming deadlines or priority trade-offs!",
+      text: 'Ask me about your own tasks, deadlines and commitments. I answer only from what is stored in Campus Diary — I will not invent a task or a deadline.',
+      source: 'deterministic',
+      sourceNote: 'Deterministic summary. Numbers always come from your saved data.',
     },
   ]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const logRef = useRef<HTMLDivElement>(null);
 
-  const quickPrompts = [
-    'What should I prioritize today?',
-    'Can I finish everything before Friday?',
-    'Where do my meetings overlap?',
-    'Why is my assignment at risk?',
-  ];
+  const send = async (query?: string) => {
+    const text = (query ?? input).trim();
+    if (!text || loading) return;
 
-  const handleSend = async (queryText?: string) => {
-    const q = queryText || input;
-    if (!q.trim() || loading) return;
-
-    setMessages((prev) => [...prev, { role: 'user', text: q }]);
-    if (!queryText) setInput('');
+    setMessages((previous) => [...previous, { role: 'user', text }]);
+    setInput('');
+    setError(null);
     setLoading(true);
 
     try {
-      const res = await api.queryCopilot(q);
-      setMessages((prev) => [
-        ...prev,
-        { role: 'assistant', text: res.answer, citations: res.citations },
+      const response = await api.queryCopilot(text);
+      setMessages((previous) => [
+        ...previous,
+        {
+          role: 'assistant',
+          text: response.answer,
+          citations: response.citations,
+          source: response.source,
+          sourceNote: response.sourceNote,
+        },
       ]);
-    } catch (err: any) {
-      setMessages((prev) => [
-        ...prev,
-        { role: 'assistant', text: `Sorry, I encountered an error: ${err.message}` },
-      ]);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Could not answer that question.');
     } finally {
       setLoading(false);
+      requestAnimationFrame(() => {
+        logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: 'smooth' });
+      });
     }
   };
 
   return (
-    <div className="p-8 max-w-4xl mx-auto space-y-6 flex flex-col h-[calc(100vh-64px)]">
-      {/* Header */}
-      <div className="bg-white rounded-xl border border-ink-100 p-5 shadow-sm flex items-center justify-between shrink-0">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto space-y-4">
+      <div className="bg-paper rounded-xl border border-ink-100 shadow-card p-5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-teal-600 flex items-center justify-center text-white">
-            <Bot size={20} />
+          <div className="w-9 h-9 rounded-md bg-teal-600 flex items-center justify-center text-white">
+            <Bot size={19} aria-hidden="true" />
           </div>
           <div>
-            <h1 className="font-bold text-base text-ink-900">Campus AI Copilot</h1>
+            <h1 className="font-bold text-base text-ink-900">Copilot</h1>
             <p className="text-xs text-ink-500">
-              Grounded in your real tasks, classes, and deadlines using DeepSeek V4 Flash
+              Read-only answers grounded in your saved tasks, events and conflicts.
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 text-xs text-teal-700 bg-teal-50 px-2.5 py-1 rounded-full border border-teal-200">
-          <ShieldCheck size={14} />
-          <span>Grounded in DB</span>
-        </div>
+        <span className="flex items-center gap-1.5 text-xs text-teal-700 bg-teal-50 px-2.5 py-1 rounded-md border border-teal-200">
+          <ShieldCheck size={14} aria-hidden="true" />
+          <span>Read-only · no writes</span>
+        </span>
       </div>
 
-      {/* Quick Prompts */}
-      <div className="flex flex-wrap gap-2 shrink-0">
-        {quickPrompts.map((qp, idx) => (
+      <div className="flex flex-wrap gap-2">
+        {QUICK_PROMPTS.map((prompt) => (
           <button
-            key={idx}
-            onClick={() => handleSend(qp)}
+            key={prompt}
+            type="button"
+            onClick={() => send(prompt)}
             disabled={loading}
-            className="px-3 py-1.5 rounded-lg bg-white border border-ink-100 text-ink-700 hover:border-teal-500 hover:text-teal-700 text-xs font-medium shadow-sm transition-colors"
+            className="px-3 py-1.5 rounded-md bg-paper border border-ink-200 text-ink-700 hover:border-teal-500 hover:text-teal-700 text-xs font-medium disabled:opacity-50"
           >
-            {qp}
+            {prompt}
           </button>
         ))}
       </div>
 
-      {/* Chat Messages */}
-      <div className="flex-1 bg-white rounded-xl border border-ink-100 p-6 overflow-y-auto space-y-4 shadow-sm">
-        {messages.map((m, idx) => (
+      {error && (
+        <div
+          role="alert"
+          className="rounded-md border border-ruby-200 bg-ruby-100 px-3 py-2 text-xs text-ruby-700"
+        >
+          {error}
+        </div>
+      )}
+
+      <div
+        ref={logRef}
+        className="bg-paper rounded-xl border border-ink-100 p-4 sm:p-5 space-y-4 max-h-[55vh] overflow-y-auto"
+        aria-live="polite"
+        aria-label="Conversation"
+      >
+        {messages.map((message, index) => (
           <div
-            key={idx}
-            className={`flex gap-3 text-xs leading-relaxed ${
-              m.role === 'user' ? 'justify-end' : 'justify-start'
-            }`}
+            key={index}
+            className={`flex gap-2.5 text-xs ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
           >
-            {m.role === 'assistant' && (
+            {message.role === 'assistant' && (
               <div className="w-7 h-7 rounded-full bg-teal-600 flex items-center justify-center text-white shrink-0 mt-0.5">
-                <Bot size={15} />
+                <Bot size={14} aria-hidden="true" />
               </div>
             )}
 
             <div
-              className={`p-4 rounded-xl max-w-xl ${
-                m.role === 'user'
-                  ? 'bg-teal-600 text-white rounded-br-none'
-                  : 'bg-offwhite border border-ink-100 text-ink-900 rounded-bl-none'
+              className={`p-3.5 rounded-xl max-w-[85%] ${
+                message.role === 'user'
+                  ? 'bg-teal-600 text-white'
+                  : 'bg-offwhite border border-ink-100 text-ink-900'
               }`}
             >
-              <div className="whitespace-pre-wrap">{m.text}</div>
+              <p className="whitespace-pre-wrap leading-relaxed">{message.text}</p>
 
-              {m.citations && m.citations.length > 0 && (
-                <div className="mt-3 pt-2 border-t border-ink-200/50 flex flex-wrap gap-1.5 text-[10px]">
-                  <span className="font-bold text-ink-600 uppercase">Grounded In:</span>
-                  {m.citations.map((c, cIdx) => (
-                    <span key={cIdx} className="px-1.5 py-0.5 bg-white rounded border border-ink-200 text-ink-700 font-mono">
-                      {c}
+              {message.citations && message.citations.length > 0 && (
+                <div className="mt-2.5 pt-2 border-t border-ink-200 flex flex-wrap gap-1.5">
+                  <span className="font-bold text-ink-500 uppercase text-[10px] self-center">
+                    From your data:
+                  </span>
+                  {message.citations.map((citation, citationIndex) => (
+                    <span
+                      key={citationIndex}
+                      className="px-1.5 py-0.5 bg-paper rounded border border-ink-200 text-ink-700 font-mono text-[10px]"
+                    >
+                      {citation}
                     </span>
                   ))}
                 </div>
               )}
+
+              {message.role === 'assistant' && message.sourceNote && (
+                <p className="mt-2 text-[10px] text-ink-500 flex items-start gap-1">
+                  <Info size={11} className="mt-px shrink-0" aria-hidden="true" />
+                  <span>
+                    <span className="font-semibold">
+                      {message.source === 'gemini' ? 'Gemini' : 'Rule-based'}:
+                    </span>{' '}
+                    {message.sourceNote}
+                  </span>
+                </p>
+              )}
             </div>
 
-            {m.role === 'user' && (
+            {message.role === 'user' && (
               <div className="w-7 h-7 rounded-full bg-ink-800 flex items-center justify-center text-white shrink-0 mt-0.5">
-                <User size={15} />
+                <User size={14} aria-hidden="true" />
               </div>
             )}
           </div>
         ))}
 
         {loading && (
-          <div className="flex gap-3 text-xs items-center text-ink-500">
-            <div className="w-7 h-7 rounded-full bg-teal-600 flex items-center justify-center text-white shrink-0 animate-pulse">
-              <Bot size={15} />
-            </div>
-            <span className="italic">DeepSeek is analyzing your academic workload...</span>
-          </div>
+          <p className="text-xs text-ink-500 italic flex items-center gap-2">
+            <span className="w-7 h-7 rounded-full bg-teal-600 flex items-center justify-center text-white shrink-0 animate-pulse">
+              <Bot size={14} aria-hidden="true" />
+            </span>
+            Checking your saved data…
+          </p>
         )}
       </div>
 
-      {/* Input Form */}
       <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          handleSend();
+        onSubmit={(event) => {
+          event.preventDefault();
+          send();
         }}
-        className="flex gap-2 shrink-0"
+        className="flex gap-2"
       >
+        <label htmlFor="copilot-input" className="sr-only">
+          Ask the copilot a question
+        </label>
         <input
+          id="copilot-input"
           type="text"
-          placeholder="Ask a question about your deadlines, meetings, or priority order..."
+          placeholder="e.g. What is due before Friday?"
           value={input}
-          onChange={(e) => setInput(e.target.value)}
+          onChange={(event) => setInput(event.target.value)}
           disabled={loading}
-          className="flex-1 px-4 py-3 bg-white border border-ink-100 rounded-xl text-xs text-ink-900 focus:outline-none focus:ring-2 focus:ring-teal-500 shadow-sm"
+          className="flex-1 px-4 py-3 bg-paper border border-ink-200 rounded-xl text-xs text-ink-900 focus:border-teal-500 focus:outline-none"
         />
         <button
           type="submit"
           disabled={loading || !input.trim()}
-          className="px-5 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-sm transition-colors flex items-center gap-2 disabled:opacity-50"
+          className="px-5 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs flex items-center gap-2 disabled:opacity-50"
         >
-          <Send size={15} />
+          <Send size={14} aria-hidden="true" />
           <span>Send</span>
         </button>
       </form>

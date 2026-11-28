@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 48" width="250" height="48" fill="none">
+  <!-- Brand mark icon 36x36 at x=6, y=6 -->
+  <g transform="translate(6, 6) scale(1.125)">
+    <defs>
+      <linearGradient id="wm-dark-grad" x1="2" y1="30" x2="30" y2="2" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#142B40" />
+        <stop offset="100%" stop-color="#245D50" />
+      </linearGradient>
+      <linearGradient id="wm-dark-acc" x1="14" y1="6" x2="26" y2="18" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#38D9A9" />
+        <stop offset="100%" stop-color="#A7E6CF" />
+      </linearGradient>
+    </defs>
+    <rect width="32" height="32" rx="7" fill="url(#wm-dark-grad)" />
+    <path d="M7 16.5L25 6L16.5 25L14 18L7 16.5Z" fill="#FFFFFF" />
+    <path d="M25 6L14 18L18.5 13.5L25 6Z" fill="url(#wm-dark-acc)" />
+    <circle cx="25" cy="6" r="1.5" fill="#38D9A9" />
+  </g>
+  
+  <!-- Text: Campus Diary for Light Background (Ink Navy and pine) -->
+  <text x="54" y="31" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="21" font-weight="800" fill="#142B40" letter-spacing="-0.03em">Campus<tspan fill="#245D50"> Diary</tspan></text>
+</svg>

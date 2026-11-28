@@ -33,17 +33,28 @@ export class EventService {
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
 
+    // A fixed event without explicit start and end is a draft, never a guess.
+    if (!data.startAt || !data.endAt) {
+      throw new Error('An event requires an explicit start and end time.');
+    }
+    const startMs = new Date(data.startAt).getTime();
+    const endMs = new Date(data.endAt).getTime();
+    if (Number.isNaN(startMs) || Number.isNaN(endMs) || endMs <= startMs) {
+      throw new Error('An event requires a valid start time and an end time after it.');
+    }
+
     const event: Event = {
       id,
       profileId,
       title: data.title || 'Untitled Event',
       description: data.description || null,
       category: data.category || 'class',
-      startAt: data.startAt || now,
-      endAt: data.endAt || new Date(Date.now() + 3600000).toISOString(),
+      startAt: new Date(startMs).toISOString(),
+      endAt: new Date(endMs).toISOString(),
       timezone: data.timezone || 'Asia/Kolkata',
       location: data.location || null,
       sourceNoticeId: data.sourceNoticeId || null,
+      sourceItemId: data.sourceItemId || null,
       locked: data.locked !== undefined ? data.locked : true,
       status: data.status || 'confirmed',
       createdAt: now,
@@ -53,8 +64,8 @@ export class EventService {
     this.db.prepare(`
       INSERT INTO events (
         id, profileId, title, description, category, startAt, endAt, timezone, location,
-        sourceNoticeId, locked, status, createdAt, updatedAt
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        sourceNoticeId, sourceItemId, locked, status, createdAt, updatedAt
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       event.id,
       event.profileId,
@@ -66,6 +77,7 @@ export class EventService {
       event.timezone,
       event.location,
       event.sourceNoticeId,
+      event.sourceItemId ?? null,
       event.locked ? 1 : 0,
       event.status,
       event.createdAt,
@@ -125,6 +137,7 @@ export class EventService {
       timezone: row.timezone,
       location: row.location,
       sourceNoticeId: row.sourceNoticeId,
+      sourceItemId: row.sourceItemId ?? null,
       locked: Boolean(row.locked),
       status: row.status as 'confirmed' | 'cancelled',
       createdAt: row.createdAt,

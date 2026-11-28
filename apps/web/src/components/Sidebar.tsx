@@ -1,107 +1,141 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   LayoutDashboard,
   CheckSquare,
   Inbox,
-  Calendar,
-  Sparkles,
+  CalendarDays,
+  Route,
   Bot,
+  BarChart3,
+  Settings,
   RotateCcw,
-  Zap,
+  X,
+  ChevronDown,
 } from 'lucide-react';
 
 interface SidebarProps {
   currentTab: string;
   setCurrentTab: (tab: string) => void;
   onResetDemo: () => void;
-  aiMode: string;
+  showReset: boolean;
+  mobileOpen: boolean;
+  onCloseMobile: () => void;
 }
+
+const PRIMARY_ITEMS = [
+  { id: 'dashboard', label: 'Today', icon: LayoutDashboard },
+  { id: 'inbox', label: 'Add a notice', icon: Inbox },
+  { id: 'tasks', label: 'My tasks', icon: CheckSquare },
+  { id: 'calendar', label: 'Calendar', icon: CalendarDays },
+];
+
+const MORE_ITEMS = [
+  { id: 'planner', label: 'Plan study time', icon: Route },
+  { id: 'copilot', label: 'Ask Campus Diary', icon: Bot },
+  { id: 'analytics', label: 'Progress', icon: BarChart3 },
+  { id: 'settings', label: 'Settings', icon: Settings },
+];
 
 export const Sidebar: React.FC<SidebarProps> = ({
   currentTab,
   setCurrentTab,
   onResetDemo,
-  aiMode,
+  showReset,
+  mobileOpen,
+  onCloseMobile,
 }) => {
-  const navItems = [
-    { id: 'dashboard', label: 'Today / Dashboard', icon: LayoutDashboard },
-    { id: 'tasks', label: 'Tasks & Deadlines', icon: CheckSquare },
-    { id: 'inbox', label: 'Notice Inbox', icon: Inbox, badge: 'Hero' },
-    { id: 'calendar', label: 'Week Calendar', icon: Calendar },
-    { id: 'planner', label: 'Smart Planner', icon: Sparkles },
-    { id: 'copilot', label: 'Campus AI Copilot', icon: Bot },
-  ];
+  const [moreOpen, setMoreOpen] = useState(['planner', 'copilot', 'analytics', 'settings'].includes(currentTab));
+  const items = moreOpen ? [...PRIMARY_ITEMS, ...MORE_ITEMS] : PRIMARY_ITEMS;
+
+  useEffect(() => {
+    if (MORE_ITEMS.some((item) => item.id === currentTab)) setMoreOpen(true);
+  }, [currentTab]);
 
   return (
-    <aside className="w-64 bg-ink-900 text-offwhite flex flex-col h-screen border-r border-ink-800 select-none">
-      {/* Brand Header */}
-      <div className="p-6 border-b border-ink-800 flex items-center justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-teal-600 flex items-center justify-center font-bold text-white shadow-md">
-              CP
-            </div>
-            <span className="font-bold text-lg tracking-tight text-white">CampusPilot</span>
-            <span className="text-xs px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-100 font-mono">AI</span>
-          </div>
-          <p className="text-xs text-ink-300 mt-1">Your campus life, organized</p>
-        </div>
-      </div>
+    <>
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-ink-950/40 lg:hidden"
+          onClick={onCloseMobile}
+          aria-hidden="true"
+        />
+      )}
 
-      {/* Navigation */}
-      <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = currentTab === item.id;
-          return (
-            <button
-              key={item.id}
-              onClick={() => setCurrentTab(item.id)}
-              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                isActive
-                  ? 'bg-teal-600 text-white shadow-sm'
-                  : 'text-ink-300 hover:text-white hover:bg-ink-800'
-              }`}
-            >
-              <div className="flex items-center gap-3">
-                <Icon size={18} className={isActive ? 'text-white' : 'text-ink-300'} />
-                <span>{item.label}</span>
+      <aside
+        className={`fixed inset-y-0 left-0 z-40 w-64 shrink-0 bg-ink-900 text-offwhite flex flex-col border-r border-ink-800
+          transform transition-transform duration-200 lg:static lg:translate-x-0 ${
+            mobileOpen ? 'translate-x-0' : '-translate-x-full'
+          }`}
+        aria-label="Main navigation"
+      >
+        <div className="p-5 border-b border-ink-800 flex items-start justify-between gap-2">
+          <div>
+            <div className="flex items-center gap-2.5">
+              <img src="/brand/mark.svg" alt="Campus Diary Logo" className="w-8 h-8 rounded-lg shadow-sm" />
+              <div className="flex flex-col">
+                <span className="font-extrabold text-base tracking-tight text-white">Campus<span className="text-[#A7E6CF]"> Diary</span></span>
               </div>
-              {item.badge && (
-                <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-teal-500/30 text-teal-100">
-                  {item.badge}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </nav>
-
-      {/* AI Token Status Pill */}
-      <div className="p-3 mx-3 mb-3 rounded-lg bg-ink-800/80 border border-ink-700/60 text-xs">
-        <div className="flex items-center justify-between font-semibold text-teal-100 mb-1">
-          <span className="flex items-center gap-1.5">
-            <Zap size={14} className="text-teal-400" />
-            CovexCode Tokens
-          </span>
-          <span className="text-[10px] px-1 rounded bg-teal-600 text-white font-mono">ACTIVE</span>
+            </div>
+            <p className="text-xs text-ink-300 mt-1.5 leading-snug">
+              A clearer week, one message at a time
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onCloseMobile}
+            aria-label="Close navigation"
+            className="lg:hidden text-ink-300 hover:text-white p-1"
+          >
+            <X size={18} aria-hidden="true" />
+          </button>
         </div>
-        <div className="text-[11px] text-ink-300">
-          Model: <span className="text-white font-mono">deepseek-v4-flash</span>
-        </div>
-      </div>
 
-      {/* Reset Demo Footer */}
-      <div className="p-3 border-t border-ink-800">
-        <button
-          onClick={onResetDemo}
-          className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-ink-300 hover:text-white hover:bg-ink-800 rounded-lg transition-colors"
-          title="Reset sample data for Case A and Case B demo testing"
-        >
-          <RotateCcw size={14} />
-          <span>Reset Sample Demo Data</span>
-        </button>
-      </div>
-    </aside>
+        <nav className="flex-1 px-2 py-3 space-y-0.5 overflow-y-auto" aria-label="Sections">
+          {items.map((item) => {
+            const Icon = item.icon;
+            const isActive = currentTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setCurrentTab(item.id);
+                  onCloseMobile();
+                }}
+                aria-current={isActive ? 'page' : undefined}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors ${
+                  isActive
+                    ? 'bg-teal-600 text-white'
+                    : 'text-ink-300 hover:text-white hover:bg-ink-800'
+                }`}
+              >
+                <Icon size={17} aria-hidden="true" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            aria-expanded={moreOpen}
+            onClick={() => setMoreOpen((open) => !open)}
+            className="w-full flex items-center justify-between px-3 py-2.5 rounded-md text-sm font-medium text-ink-300 hover:text-white hover:bg-ink-800"
+          >
+            <span>{moreOpen ? 'Fewer options' : 'More options'}</span>
+            <ChevronDown size={15} aria-hidden="true" className={`transition-transform ${moreOpen ? 'rotate-180' : ''}`} />
+          </button>
+        </nav>
+
+        {showReset && <div className="p-3 border-t border-ink-800">
+          <button
+            type="button"
+            onClick={onResetDemo}
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-ink-300 hover:text-white hover:bg-ink-800 rounded-md transition-colors"
+          >
+            <RotateCcw size={14} aria-hidden="true" />
+            <span>Reset sample data</span>
+          </button>
+        </div>}
+      </aside>
+    </>
   );
 };

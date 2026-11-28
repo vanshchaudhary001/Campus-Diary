@@ -4,8 +4,11 @@ dotenv.config();
 import { createApp } from './app.js';
 import { runMigrations } from './db/migrations.js';
 import { seedDatabase } from './db/seed.js';
+import { ExtractionService } from './services/extractionService.js';
 
-const PORT = process.env.PORT || 4000;
+const PORT = Number(process.env.PORT) || 4000;
+// Local-first: bind loopback unless the operator explicitly opts into another host.
+const HOST = process.env.HOST || '127.0.0.1';
 
 async function bootstrap() {
   try {
@@ -16,17 +19,25 @@ async function bootstrap() {
     seedDatabase();
 
     const app = createApp();
+    const ai = new ExtractionService().describeMode();
 
-    app.listen(PORT, () => {
-      console.log(`===============================================`);
-      console.log(`  CampusPilot AI Backend Server Running`);
-      console.log(`  URL: http://localhost:${PORT}`);
+    app.listen(PORT, HOST, () => {
+      console.log('===============================================');
+      console.log('  Campus Diary server running');
+      console.log(`  URL:    http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
       console.log(`  Health: http://localhost:${PORT}/api/health`);
-      console.log(`  AI Provider: ${process.env.AI_PROVIDER || 'covexcode'} (${process.env.COVEXCODE_MODEL || 'deepseek-v4-flash'})`);
-      console.log(`===============================================`);
+      console.log(
+        `  AI:     mode=${ai.envMode} provider=${ai.provider} liveConfigured=${ai.liveConfigured}${
+          ai.model ? ` model=${ai.model}` : ''
+        }`
+      );
+      if (!ai.liveConfigured) {
+        console.log('          Live AI is NOT configured. Notice extraction uses bundled fixtures only.');
+      }
+      console.log('===============================================');
     });
   } catch (err) {
-    console.error('Fatal startup error:', err);
+    console.error('Fatal startup error:', err instanceof Error ? err.message : err);
     process.exit(1);
   }
 }

@@ -93,19 +93,23 @@ export const ExtractedItemSchema = z.object({
   isSelected: z.boolean().default(true),
 });
 
+export const MAX_NOTICE_CHARS = 20000;
+export const MAX_IMAGE_BASE64_CHARS = 12_000_000; // ~8 MB decoded, base64-inflated
+
 export const NoticeExtractRequestSchema = z.object({
-  text: z.string().max(25000).optional(),
-  image: z.string().optional(), // base64 or file reference
+  text: z.string().max(MAX_NOTICE_CHARS, `Notice text is limited to ${MAX_NOTICE_CHARS} characters`).optional(),
+  imageBase64: z.string().max(MAX_IMAGE_BASE64_CHARS, 'Image is too large').optional(),
+  imageMimeType: z.string().max(60).nullable().optional(),
   fileLabel: z.string().max(200).optional(),
-  referenceDate: z.string().datetime().optional(),
-  referenceTimezone: z.string().default('Asia/Kolkata'),
+  referenceDate: z.string().datetime({ offset: true }).optional(),
+  referenceTimezone: z.string().max(60).default('Asia/Kolkata'),
   courseContext: z.string().max(100).optional(),
-  mode: z.enum(['live', 'fixture']).optional(),
+  mode: z.enum(['live', 'fixture', 'auto']).optional(),
 });
 
 export const NoticeConfirmRequestSchema = z.object({
-  items: z.array(ExtractedItemSchema),
-  idempotencyKey: z.string().optional(),
+  items: z.array(ExtractedItemSchema).max(20, 'At most 20 items can be confirmed at once'),
+  idempotencyKey: z.string().max(120).optional(),
 });
 
 export const GeneratePlanRequestSchema = z.object({

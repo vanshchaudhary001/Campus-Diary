@@ -1,9 +1,11 @@
 import { Router } from 'express';
 import { getDatabase } from '../db/connection.js';
+import { ExtractionService } from '../services/extractionService.js';
 
 export const healthRouter = Router();
+const extractionService = new ExtractionService();
 
-healthRouter.get('/', (req, res) => {
+healthRouter.get('/', (_req, res) => {
   let dbOk = false;
   try {
     const db = getDatabase();
@@ -13,17 +15,19 @@ healthRouter.get('/', (req, res) => {
     dbOk = false;
   }
 
+  // Reports configuration state only — never a key, endpoint or secret.
+  const ai = extractionService.describeMode();
+
   res.json({
     status: dbOk ? 'ok' : 'degraded',
     version: '1.0.0',
     service: 'campuspilot-api',
     database: dbOk ? 'connected' : 'error',
     ai: {
-      provider: process.env.AI_PROVIDER || 'covexcode',
-      model: process.env.COVEXCODE_MODEL || 'deepseek-v4-flash',
-      mode: process.env.AI_MODE || 'live',
-      endpoint: process.env.COVEXCODE_ENDPOINT || 'https://llm.covexcode.com/v1',
-      hasKey: Boolean(process.env.COVEXCODE_API_KEY),
+      mode: ai.envMode, // 'live' | 'demo'
+      liveConfigured: ai.liveConfigured,
+      model: ai.model,
+      provider: ai.provider,
     },
     timestamp: new Date().toISOString(),
   });

@@ -1,126 +1,126 @@
-# CampusPilot AI — Your Campus Life, Intelligently Organized
+# Campus Diary
 
-> **University AI Builderthon Submission**  
-> Turn scattered campus announcements into verified deadlines, detect schedule collisions, and generate realistic personal action plans.
+<p align="center">
+  <img src="apps/web/public/brand/mark.svg" width="64" height="64" alt="Campus Diary Logo" />
+</p>
 
----
+<h3 align="center">Your campus life, intelligently organized.</h3>
 
-## 1. Overview & Problem Statement
-University students receive assignments, exam notices, lab schedules, club messages, and project deadlines across WhatsApp groups, LMS portals, email, and bulletin boards. 
-
-Students face three constant challenges:
-1. **Manual Entry Friction:** Retyping dates, links, and room numbers from screenshots and chats into calendar apps takes too long, leading to forgotten deadlines.
-2. **Hidden Collisions:** Students commit to club workshops or hackathons that overlap with mandatory lab sessions or mid-terms.
-3. **Unrealistic Planning:** Standard to-do apps don't know when classes occur, leading to study sessions scheduled over lectures or during sleep.
-
-**CampusPilot AI solves this end-to-end:**
-$$\text{Capture Notice} \longrightarrow \text{AI Extraction} \longrightarrow \text{Human Review} \longrightarrow \text{Conflict Detection} \longrightarrow \text{Deterministic Planning}$$
+<p align="center">
+  <strong>University AI Builderthon submission</strong>
+</p>
 
 ---
 
-## 2. Key Features
+## 1. Executive Summary
 
-### 🔍 AI Notice Scanner (Hero Workflow)
-- Paste messy announcements or upload notice screenshots.
-- DeepSeek AI (powered via CovexCode tokens) or Gemini extracts obligations, distinguishing **Actionable Tasks** (assignments, lab submissions) from **Fixed Events** (classes, club meetings).
-- Full source evidence quotes and certainty levels shown for human verification before saving.
-- Content hashing prevents accidental duplicate entries.
+University students juggle academic lectures, lab exams, assignments, society meetings, hackathons, and personal study time across scattered WhatsApp group chats, course portals, and email announcements. 
 
-### ⚡ Deterministic Constraint Planner
-- Unlike general chatbots that guess or hallucinate schedules, CampusPilot uses a **pure, deterministic interval scheduling algorithm**:
-  - Respects half-open intervals `[start, end)`.
-  - Blocks out fixed classes, club meetings, and exams.
-  - Enforces daily focus caps (e.g. 180 min), session chunks (30–60 min), and mandatory break buffers (10 min).
-  - Explicitly reports unscheduled minutes with clear reasons when deadlines cannot physically fit.
+Retyping these announcements manually into calendars is slow, deadlines get overlooked, schedule collisions go unnoticed until it is too late, and generic to-do apps schedule study time across lecture blocks.
 
-### 🛡️ Collision & Conflict Detection
-- Detects pairwise overlapping commitments (e.g. IEEE project meeting vs Robotics workshop).
-- Flags at-risk assignments whose remaining duration exceeds available free time before deadline.
+**Campus Diary** is a student planning app that closes this loop:
 
-### 🤖 Grounded Campus AI Copilot
-- Q&A assistant grounded in your real database records (active tasks, upcoming classes, deadlines).
-- Answers questions like *"What should I prioritize today?"* or *"Where do my meetings overlap?"* without hallucinating.
+```
+ANNOUNCEMENT → GROUNDED EXTRACTION → HUMAN REVIEW → PERSISTENCE → CONFLICT DETECTION → DETERMINISTIC PLANNER → FOCUS EXECUTION → CALENDAR EXPORT
+```
 
 ---
 
-## 3. Technology Stack
+## 2. Key Capabilities & 2.0 Upgrades
 
-- **Frontend:** React 18, TypeScript, Tailwind CSS, Lucide React, Vite.
-- **Backend:** Node.js v24, Express, TypeScript, Zod schema validation.
-- **Persistence:** Local SQLite powered by Node.js built-in `node:sqlite` (`DatabaseSync`) for zero native build issues on Windows/macOS/Linux.
-- **AI Engine:** CovexCode OpenAI-compatible endpoint (`deepseek-v4-flash`) and offline Fixture Provider for 100% reliable hackathon judging.
+- **Visual Brand System**: Custom geometric vector mark (`mark.svg`), favicons, monochrome marks, and responsive wordmarks in `apps/web/public/brand/`.
+- **Public Landing Page with 3D Perspective**: Interactive hero card with smooth cursor-reactive 3D tilt (3-4 degree perspective, with `prefers-reduced-motion` accessibility).
+- **Authentication & Account Isolation**: Built with Node.js native `scrypt` password hashing, cryptographically random session tokens, SHA-256 session token hashing, HttpOnly cookies, and owner-scoped API access.
+- **1-Click Demo Sandbox**: Evaluators can instantly enter a shared local sandbox with synthetic university coursework:
+  - Use **Demo Sandbox** on the landing page for one-click access to synthetic sample data.
+  - `npm run seed:demo` creates local demo login credentials and prints the generated password once.
+- **Command Palette (`Cmd/Ctrl+K`)**: Keyboard-first instant fuzzy search across all tasks, events, notices, navigation tabs, and quick actions.
+- **Notice Scanner with Review Gate**: Paste announcement text or upload an image. Extracted items show supporting evidence for review, and nothing is committed until the student confirms. Fixture mode is available without an AI key; live extraction requires explicit selection and sends submitted content to the configured provider.
+- **Deterministic Conflict Engine**: Pure mathematical interval arithmetic `[start, end)` detects overlapping classes, meetings, and impending capacity crunches.
+- **Smart Study Planner**: Generates realistic focus chunks (30–60 mins) respecting availability, quiet hours (sleep protection), daily focus caps (3 hours), and locked sessions.
+- **Integrated Pomodoro Focus Timer**: Real-time study timer recording minutes to SQLite and incrementing task progress.
+- **Calendar Export (.ICS)**: Export calendar data as `.ics` for import into compatible calendar apps. This is export, not automatic calendar synchronization.
 
 ---
 
-## 4. Quick Start & Setup
+## 3. Quick Start & Setup
 
 ### Prerequisites
-- Node.js v22+ or v24+
-- Git
+- Node.js v20+ (Tested on Node.js v24.22.0)
+- npm v10+
 
-### Installation
+### Step 1: Install Dependencies
 ```bash
-# Clone repository
-git clone <repository-url>
-cd campuspilot-ai
-
-# Install dependencies across all workspaces
 npm install
+```
 
-# Build shared types, API, and web bundle
+### Step 2: Build the Application
+```bash
 npm run build
+```
+*Builds the shared types, API backend, and web client.*
 
-# Start the full application
+### Step 3: Seed a Local Demo Login (Optional)
+```bash
+npm run seed:demo
+```
+*Creates a local demo login and prints its generated password once if the account is new. Save it locally. The landing page's Demo Sandbox button does not require credentials.*
+
+### Step 4: Run the Server
+```bash
 npm start
 ```
+*Starts the production server at [http://localhost:4000](http://localhost:4000).*
 
-The application will start immediately:
-- **Web UI & API:** Open [http://localhost:4000](http://localhost:4000)
-
-### Development Mode (with Live Reload)
-```bash
-# Terminal 1: Backend API
-npm run dev:api
-
-# Terminal 2: Frontend Vite
-npm run dev:web
-```
-
----
-
-## 5. Builderthon Demonstration & Test Scenarios
-
-### Test Case A: Multi-Item Notice Extraction & Review
-1. Go to **Notice Inbox** in the sidebar.
-2. Click the preset button: **"Load Case A: Multi-Item (DSA & IEEE Meeting)"**.
-3. Click **"Extract with AI"**. DeepSeek analyzes the text and extracts:
-   - **Task:** DSA Assignment 5 (Hashing), Due 30 Nov 6 PM, 90 min estimate.
-   - **Fixed Event:** IEEE Project Review Meeting, 29 Nov 4–5 PM, Room B-204.
-4. Review the source quotes and click **"Confirm & Save Selected Items"**.
-5. Check **Tasks & Deadlines** and **Week Calendar** to see both persisted records.
-
-### Test Case B: Conflict Detection & Insufficient Capacity
-1. Go to **Week Calendar** to inspect the detected collision between *IEEE Core Meeting* and *Robotics Club Sprint* (overlapping by 30 min).
-2. Go to **Smart Planner**, select a 1-day horizon and 180 min daily cap, and click **"Generate Plan"**.
-3. The engine blocks out the union of meetings, allocates non-overlapping study sessions, and explicitly flags unscheduled minutes with clear explanations.
-
-### Test Case C: Prompt Injection & Ambiguity Resistance
-1. In **Notice Inbox**, click **"Load Case C: Prompt Injection & Ambiguity"**.
-2. Click **"Extract with AI"**. Untrusted text attempting to leak API keys or override instructions is safely parsed strictly as DATA without execution or secret exposure.
-
----
-
-## 6. Running Automated Tests
+### Step 5: Verify the Test Suite
 ```bash
 npm test
 ```
-Runs 5 critical acceptance test suites testing interval arithmetic, overlap detection, capacity bounds, and injection safety.
+*Runs the shared-package checks and API unit/integration suite.*
+
+```bash
+node scripts/smoke.mjs http://127.0.0.1:4000
+```
+*Runs fixture-only HTTP smoke checks against the demo workspace. For a clean offline run, use a fresh local `DATABASE_PATH` and set `AI_MODE=demo`.*
 
 ---
 
-## 7. Submission Package Links
-- [Architecture & System Design](docs/ARCHITECTURE.md)
-- [AI Integration Specification](docs/AI_INTEGRATION.md)
-- [Automated Test Report](docs/TEST_REPORT.md)
-- [3-Minute Video Demo Script](docs/DEMO_SCRIPT.md)
-- [Team Details & Submission Checklist](docs/SUBMISSION_CHECKLIST.md)
+## 4. Architecture Overview
+
+Campus Diary is designed as a clean TypeScript Modular Monolith:
+
+- `packages/shared`: Type definitions, Zod schemas, interval math, and validation contracts shared between client and server.
+- `apps/api`: Express backend utilizing Node.js built-in `node:sqlite` (`DatabaseSync`), scrypt authentication, session management, and dual-mode AI extraction.
+- `apps/web`: React 18, Tailwind CSS, Lucide icons, Vite, responsive UI, Command Palette, and 3D perspective hero card.
+
+For full architectural documentation, refer to:
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
+- [`docs/SECURITY.md`](docs/SECURITY.md)
+- [`docs/BRAND.md`](docs/BRAND.md)
+- [`docs/AI_INTEGRATION.md`](docs/AI_INTEGRATION.md)
+- [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md)
+- [`docs/QUICK_START.md`](docs/QUICK_START.md)
+- [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md)
+- [`docs/BUILD_STATUS.md`](docs/BUILD_STATUS.md)
+- [`docs/UPGRADE_PLAN.md`](docs/UPGRADE_PLAN.md)
+- [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md)
+- [`docs/ORIGINALITY_DECLARATION.md`](docs/ORIGINALITY_DECLARATION.md)
+
+---
+
+## 5. Live Demonstration & Test Cases
+
+The application includes two distinct test cases bundled into the UI:
+
+1. **Test Case A (Notice Extraction & Review Gate)**:
+   - Input: Unstructured WhatsApp notice with a DSA assignment deadline and an IEEE meeting.
+   - Outcome: Extracts items with exact evidence quotes, flags lack of direct task writing, confirms into the calendar idempotently.
+2. **Test Case B (Schedule Collision & Feasible Planning)**:
+   - Input: Overlapping IEEE meeting and Robotics Hackathon sprint with 3 tight assignments.
+   - Outcome: Pairwise conflict engine flags collision; deterministic planner schedules focus blocks, respects the 3-hour focus cap, protects sleep hours, and reports unscheduled minutes honestly.
+
+---
+
+## 6. Originality Declaration
+
+All core application logic, deterministic interval scheduling algorithms, conflict collision detectors, database schemas, and brand design assets were authored specifically for the 2026 AI Builderthon. See [`docs/ORIGINALITY_DECLARATION.md`](docs/ORIGINALITY_DECLARATION.md).

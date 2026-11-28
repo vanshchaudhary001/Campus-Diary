@@ -9,6 +9,7 @@
     "start": "node dist/server.js",
     "db:migrate": "tsx src/db/migrations.ts",
     "db:seed": "tsx src/db/seed.ts",
+    "seed:demo": "tsx src/db/seedDemo.ts",
     "test": "tsx test/index.test.ts"
   },
   "dependencies": {

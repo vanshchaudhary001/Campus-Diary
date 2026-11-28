@@ -2,7 +2,7 @@
   "name": "campuspilot-ai",
   "version": "1.0.0",
   "private": true,
-  "description": "CampusPilot AI — Turn scattered campus announcements into verified deadlines, detect schedule conflicts, and generate realistic personal action plans.",
+  "description": "Campus Diary — Turn campus announcements into reviewed tasks and a clearer study plan.",
   "workspaces": [
     "packages/*",
     "apps/*"
@@ -14,7 +14,8 @@
     "build": "npm run --workspace=packages/shared build && npm run --workspace=apps/api build && npm run --workspace=apps/web build",
     "start": "node apps/api/dist/server.js",
     "test": "npm run --workspace=packages/shared test && npm run --workspace=apps/api test",
-    "db:seed": "npm run --workspace=apps/api db:seed"
+    "db:seed": "npm run --workspace=apps/api db:seed",
+    "seed:demo": "npm run --workspace=apps/api seed:demo"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",

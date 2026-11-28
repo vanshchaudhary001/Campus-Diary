@@ -8,9 +8,9 @@ demoRouter.post('/reset', (req, res) => {
   try {
     const db = getDatabase();
     db.exec(`
+      DELETE FROM focus_sessions;
       DELETE FROM plan_sessions;
       DELETE FROM plans;
-      DELETE FROM notice_items;
       DELETE FROM notices;
       DELETE FROM tasks;
       DELETE FROM events;

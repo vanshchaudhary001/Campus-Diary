@@ -3,7 +3,7 @@ import { CopilotService } from '../services/copilotService.js';
 
 export const copilotRouter = Router();
 const copilotService = new CopilotService();
-const DEFAULT_PROFILE = 'student-default-profile';
+const getProfileId = (req: any) => req.profileId || req.user?.profileId || 'student-default-profile';
 
 copilotRouter.post('/query', async (req, res) => {
   const query = req.body.query;
@@ -12,7 +12,7 @@ copilotRouter.post('/query', async (req, res) => {
   }
 
   try {
-    const result = await copilotService.answerQuery(DEFAULT_PROFILE, query);
+    const result = await copilotService.answerQuery(getProfileId(req), query);
     res.json({ data: result });
   } catch (err: any) {
     res.status(500).json({ error: { code: 'COPILOT_ERROR', message: err.message } });

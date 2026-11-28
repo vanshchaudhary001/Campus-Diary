@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="none">
+  <defs>
+    <linearGradient id="cp-grad-main" x1="4" y1="28" x2="28" y2="4" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#142B40" />
+      <stop offset="100%" stop-color="#245D50" />
+    </linearGradient>
+    <linearGradient id="cp-grad-accent" x1="16" y1="4" x2="28" y2="16" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38D9A9" />
+      <stop offset="100%" stop-color="#A7E6CF" />
+    </linearGradient>
+    <filter id="cp-shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="1" stdDeviation="0.8" flood-opacity="0.25" flood-color="#142B40" />
+    </filter>
+  </defs>
+  <!-- Outer precision rounded container -->
+  <rect x="2" y="2" width="28" height="28" rx="7" fill="url(#cp-grad-main)" />
+  <!-- Main dynamic navigation / paper-plane forward vector -->
+  <path d="M7 16.5L25 6L16.5 25L14 18L7 16.5Z" fill="#F4F3EF" filter="url(#cp-shadow)" />
+  <!-- Dynamic accent wing fold -->
+  <path d="M25 6L14 18L18.5 13.5L25 6Z" fill="url(#cp-grad-accent)" />
+  <!-- Forward guidance spark -->
+  <circle cx="25" cy="6" r="1.5" fill="#38D9A9" />
+</svg>

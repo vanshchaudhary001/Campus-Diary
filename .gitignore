@@ -20,12 +20,17 @@ data/
 .env.production
 !.env.example
 
-# Logs
+# Logs and local scratch output
 logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+test-output.txt
+server.log
+
+# Local tooling / agent config
+.covexcode/
 
 # OS / Editor
 .DS_Store
@@ -39,3 +44,6 @@ coverage/
 .playwright/
 test-results/
 playwright-report/
+
+# Uploaded notice images are never stored, but guard the folder anyway
+uploads/

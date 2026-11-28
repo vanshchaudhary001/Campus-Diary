@@ -2,35 +2,92 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Design tokens. The palette mirrors tailwind.config.js so raw CSS and utility
+ * classes can never drift apart. Contrast is verified against WCAG AA:
+ *   ink-900 on offwhite 13.4:1 · ink-500 on white 4.9:1 · white on teal-600 4.9:1
+ *   teal-700 on teal-100 6.4:1 · ruby-600 on ruby-100 5.5:1 · gold-700 on gold-100 5.3:1
+ * ink-400 and lighter are for borders and icons only — never body text.
+ */
 :root {
-  --color-ink: #172B40;
-  --color-offwhite: #F7F7F2;
-  --color-teal: #087F72;
-  --color-pale-teal: #DFF3EE;
-  --color-lavender: #EAE7FA;
-  --color-gold: #B7791F;
-  --color-red: #B42318;
+  --ink-900: #172b40;
+  --ink-700: #2b4a6a;
+  --ink-500: #5a738e;
+  --ink-100: #e2e8f0;
+  --offwhite: #f7f7f2;
+  --paper: #ffffff;
+  --teal-600: #087f72;
+  --teal-700: #066157;
+  --teal-100: #dff3ee;
+  --lavender-500: #7e69ab;
+  --lavender-100: #eae7fa;
+  --gold-700: #8c5a12;
+  --gold-100: #fef3c7;
+  --ruby-600: #b42318;
+  --ruby-100: #fee4e2;
+
+  --radius: 8px;
+  --shadow-card: 0 1px 2px rgba(23, 43, 64, 0.04), 0 1px 3px rgba(23, 43, 64, 0.06);
+}
+
+html,
+body,
+#root {
+  height: 100%;
 }
 
 body {
   margin: 0;
-  background-color: #F7F7F2;
-  color: #172B40;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--offwhite);
+  color: var(--ink-900);
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Custom scrollbars */
+@keyframes campus-art-drift {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -7px; }
+}
+
+.campus-art-float {
+  animation: campus-art-drift 8s ease-in-out infinite;
+  transform-style: preserve-3d;
+}
+
+/* Keyboard focus must always be visible. */
+:focus-visible {
+  outline: 2px solid var(--teal-600);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .campus-art-float {
+    animation: none !important;
+  }
+}
+
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 10px;
+  height: 10px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
-  border-radius: 3px;
+  background: #c3cedb;
+  border-radius: 999px;
+  border: 2px solid var(--offwhite);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94A3B8;
+  background: #9fb1c3;
 }

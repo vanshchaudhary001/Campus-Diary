@@ -1,0 +1,44 @@
+{
+  "_comment": "Expected structured output for case-a-dsa-ieee.txt in offline fixture mode. Asserted by apps/api/test/index.test.ts. IDs are generated per run and are omitted here on purpose.",
+  "schemaVersion": 1,
+  "provider": "fixture",
+  "mode": "fixture",
+  "model": null,
+  "items": [
+    {
+      "kind": "task",
+      "title": "Assignment 5 (Hashing)",
+      "category": "assignment",
+      "courseOrOrganization": "DSA Lab",
+      "dueAt": "2026-11-30T12:30:00.000Z",
+      "dueLocalDate": "2026-11-30",
+      "duePrecision": "datetime",
+      "estimatedMinutes": 90,
+      "prioritySuggestion": "high",
+      "startAt": null,
+      "endAt": null,
+      "evidence": [
+        { "field": "title", "quote": "Assignment 5 (Hashing)", "basis": "stated" },
+        { "field": "dueAt", "quote": "must be submitted by 30 Nov 2026, 6 PM", "basis": "stated" },
+        { "field": "estimatedMinutes", "quote": "Estimated work: 90 minutes", "basis": "stated" }
+      ]
+    },
+    {
+      "kind": "event",
+      "title": "IEEE project review meeting",
+      "category": "club",
+      "courseOrOrganization": "IEEE",
+      "startAt": "2026-11-29T10:30:00.000Z",
+      "endAt": "2026-11-29T11:30:00.000Z",
+      "location": "Room B-204",
+      "dueAt": null,
+      "duePrecision": "unknown",
+      "evidence": [
+        { "field": "title", "quote": "IEEE project review meeting", "basis": "stated" },
+        { "field": "startAt", "quote": "on 29 Nov 2026 from 4 PM", "basis": "stated" },
+        { "field": "endAt", "quote": "to 5 PM", "basis": "stated" },
+        { "field": "location", "quote": "Room B-204", "basis": "stated" }
+      ]
+    }
+  ]
+}

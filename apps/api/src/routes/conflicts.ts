@@ -7,11 +7,12 @@ export const conflictRouter = Router();
 const eventService = new EventService();
 const taskService = new TaskService();
 const conflictService = new ConflictService();
-const DEFAULT_PROFILE = 'student-default-profile';
+const getProfileId = (req: any) => req.profileId || req.user?.profileId || 'student-default-profile';
 
 conflictRouter.get('/', (req, res) => {
-  const events = eventService.getAll(DEFAULT_PROFILE);
-  const tasks = taskService.getAll(DEFAULT_PROFILE);
+  const profileId = getProfileId(req);
+  const events = eventService.getAll(profileId);
+  const tasks = taskService.getAll(profileId);
 
   const eventConflicts = conflictService.detectEventConflicts(events);
   const deadlineConflicts = conflictService.detectTaskDeadlines(tasks);
