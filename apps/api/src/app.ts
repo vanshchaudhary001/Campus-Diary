@@ -34,7 +34,13 @@ export function createApp() {
     cors({
       origin(origin, callback) {
         // Same-origin/non-browser requests have no Origin header.
-        if (!origin || allowedOrigins.has(origin)) return callback(null, true);
+        if (
+          !origin ||
+          allowedOrigins.has(origin) ||
+          (process.env.VERCEL && origin.endsWith('.vercel.app')) ||
+          origin.startsWith('https://campus-diary')
+        )
+          return callback(null, true);
         return callback(null, false);
       },
     })
