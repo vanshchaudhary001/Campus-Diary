@@ -13,17 +13,17 @@ import { ensureDemoUser } from '../db/seedDemo.js';
 
 export const authRouter = Router();
 
-function setSessionCookie(res: Response, token: string, rememberMe: boolean = false) {
+function setSessionCookie(req: Request, res: Response, token: string, rememberMe: boolean = false) {
   const maxAge = (rememberMe ? 30 : 7) * 24 * 60 * 60 * 1000;
-  // Note: Secure flag is omitted on localhost/HTTP dev, set in production
-  const isProd = process.env.NODE_ENV === 'production';
+  // Set Secure only when requested over HTTPS to prevent modern browsers discarding cookies on localhost
+  const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
   const cookieFlags = [
     `campuspilot_session=${encodeURIComponent(token)}`,
     'Path=/',
     'HttpOnly',
     'SameSite=Lax',
     `Max-Age=${Math.floor(maxAge / 1000)}`,
-    isProd ? 'Secure' : '',
+    isHttps ? 'Secure' : '',
   ].filter(Boolean).join('; ');
 
   res.setHeader('Set-Cookie', cookieFlags);
@@ -95,7 +95,7 @@ authRouter.post('/register', async (req: Request, res: Response) => {
     const ip = req.ip;
     const { rawToken } = createSession(userId, profileId, false, userAgent, ip);
 
-    setSessionCookie(res, rawToken, false);
+    setSessionCookie(req, res, rawToken, false);
 
     return res.status(201).json({
       user: {
@@ -145,7 +145,7 @@ authRouter.post('/login', async (req: Request, res: Response) => {
     db.prepare('UPDATE users SET lastLoginAt = ? WHERE id = ?').run(now, user.id);
 
     const { rawToken } = createSession(user.id, user.profileId, Boolean(rememberMe), req.headers['user-agent'], req.ip);
-    setSessionCookie(res, rawToken, Boolean(rememberMe));
+    setSessionCookie(req, res, rawToken, Boolean(rememberMe));
 
     return res.json({
       user: {
@@ -207,7 +207,7 @@ authRouter.post('/demo', async (req: Request, res: Response) => {
   try {
     const demoUser = await ensureDemoUser();
     const { rawToken } = createSession(demoUser.id, demoUser.profileId, true, req.headers['user-agent'], req.ip);
-    setSessionCookie(res, rawToken, true);
+    setSessionCookie(req, res, rawToken, true);
 
     return res.json({
       user: {

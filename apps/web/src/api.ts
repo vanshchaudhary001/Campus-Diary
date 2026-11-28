@@ -22,16 +22,56 @@ export class ApiError extends Error {
   }
 }
 
+const TOKEN_KEY = 'campuspilot_auth_token';
+
+export function getStoredToken(): string | null {
+  try {
+    return typeof window !== 'undefined' ? localStorage.getItem(TOKEN_KEY) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setStoredToken(token: string | null): void {
+  try {
+    if (typeof window !== 'undefined') {
+      if (token) {
+        localStorage.setItem(TOKEN_KEY, token);
+      } else {
+        localStorage.removeItem(TOKEN_KEY);
+      }
+    }
+  } catch {}
+}
+
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
+  const token = getStoredToken();
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+  if (options?.headers) {
+    if (options.headers instanceof Headers) {
+      options.headers.forEach((val, key) => {
+        headers[key] = val;
+      });
+    } else if (Array.isArray(options.headers)) {
+      for (const [k, v] of options.headers) {
+        headers[k] = v;
+      }
+    } else {
+      Object.assign(headers, options.headers);
+    }
+  }
+
   let res: Response;
   try {
     res = await fetch(`${BASE_URL}${url}`, {
       credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-        ...options?.headers,
-      },
       ...options,
+      headers,
     });
   } catch {
     throw new ApiError(
@@ -242,20 +282,31 @@ export const api = {
     request<{ success: boolean; message: string }>('/v1/demo/reset', { method: 'POST' }),
 
   // --- Auth endpoints ---
-  register: (data: { email: string; password: string; displayName: string; university?: string; semester?: string }) =>
-    request<{ user: any; token: string }>('/v1/auth/register', { method: 'POST', body: JSON.stringify(data) }),
+  register: async (data: { email: string; password: string; displayName: string; university?: string; semester?: string }) => {
+    const res = await request<{ user: any; token: string }>('/v1/auth/register', { method: 'POST', body: JSON.stringify(data) });
+    if (res?.token) setStoredToken(res.token);
+    return res;
+  },
 
-  login: (data: { email: string; password: string; rememberMe?: boolean }) =>
-    request<{ user: any; token: string }>('/v1/auth/login', { method: 'POST', body: JSON.stringify(data) }),
+  login: async (data: { email: string; password: string; rememberMe?: boolean }) => {
+    const res = await request<{ user: any; token: string }>('/v1/auth/login', { method: 'POST', body: JSON.stringify(data) });
+    if (res?.token) setStoredToken(res.token);
+    return res;
+  },
 
-  logout: () =>
-    request<{ ok: boolean; message: string }>('/v1/auth/logout', { method: 'POST' }),
+  logout: async () => {
+    setStoredToken(null);
+    return request<{ ok: boolean; message: string }>('/v1/auth/logout', { method: 'POST' });
+  },
 
   getMe: () =>
     request<{ user: any; profile: any }>('/v1/auth/me'),
 
-  loginDemo: () =>
-    request<{ user: any; token: string; message: string }>('/v1/auth/demo', { method: 'POST' }),
+  loginDemo: async () => {
+    const res = await request<{ user: any; token: string; message: string }>('/v1/auth/demo', { method: 'POST' });
+    if (res?.token) setStoredToken(res.token);
+    return res;
+  },
 
   forgotPassword: (email: string) =>
     request<{ ok: boolean; message: string; simulatedResetUrl?: string; token?: string }>('/v1/auth/forgot-password', {

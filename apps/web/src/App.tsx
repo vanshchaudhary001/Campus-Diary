@@ -120,14 +120,33 @@ export const App: React.FC = () => {
       .then((res) => {
         if (res?.user) {
           setCurrentUser(res.user);
+        } else {
+          tryAutoDemo();
         }
       })
       .catch(() => {
-        setCurrentUser(null);
+        tryAutoDemo();
       })
       .finally(() => {
         setAuthChecked(true);
       });
+
+    async function tryAutoDemo() {
+      const isAppRoute =
+        window.location.pathname.startsWith('/app') ||
+        window.location.search.includes('tab=') ||
+        window.location.hash.length > 2;
+      if (isAppRoute) {
+        try {
+          const res = await api.loginDemo();
+          if (res?.user) {
+            setCurrentUser(res.user);
+            return;
+          }
+        } catch {}
+      }
+      setCurrentUser(null);
+    }
   }, []);
 
   const refreshAllData = useCallback(async () => {
@@ -361,16 +380,25 @@ export const App: React.FC = () => {
                 <div className="flex-1">
                   <p className="text-sm font-semibold text-ruby-700">Could not load your data</p>
                   <p className="text-xs text-ruby-600 mt-1">{loadError}</p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setLoading(true);
-                      refreshAllData();
-                    }}
-                    className="mt-3 px-3 py-1.5 rounded-md bg-ruby-600 text-white text-xs font-semibold hover:bg-ruby-700"
-                  >
-                    Retry
-                  </button>
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setLoading(true);
+                        refreshAllData();
+                      }}
+                      className="px-3 py-1.5 rounded-md bg-ruby-600 text-white text-xs font-semibold hover:bg-ruby-700"
+                    >
+                      Retry
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleDemoSignIn}
+                      className="px-3 py-1.5 rounded-md bg-teal-600 text-white text-xs font-semibold hover:bg-teal-700"
+                    >
+                      Launch Demo Sandbox
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
